@@ -230,13 +230,8 @@ function applyValue(value) {
   state.board[row][col] = value;
   renderBoard();
 
-  const wrongCell = findFirstWrongCell();
-  if (wrongCell && wrongCell[0] === row && wrongCell[1] === col) {
-    setStatus("이 숫자는 정답과 다릅니다. 그래도 계속 수정할 수 있어요.", "warning");
-  } else if (isSolved()) {
+  if (isSolved()) {
     setStatus("완성했습니다! 아주 잘했어요.", "success");
-  } else {
-    setStatus("숫자를 입력했습니다.");
   }
 }
 
@@ -255,7 +250,6 @@ function eraseValue() {
 
   state.board[row][col] = 0;
   renderBoard();
-  setStatus("칸을 비웠습니다.");
 }
 
 async function loadPuzzle() {
