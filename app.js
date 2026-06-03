@@ -5,16 +5,12 @@ const state = {
   fixedCells: new Set(),
   selected: null,
   difficulty: "medium",
-  customTargets: [3, 3, 3, 3, 3, 3, 3, 3, 3],
 };
 
 const boardElement = document.getElementById("board");
 const difficultyElement = document.getElementById("difficulty");
 const statusElement = document.getElementById("status");
 const numberStatusElement = document.getElementById("number-status");
-const customPanelElement = document.getElementById("custom-panel");
-const customGridElement = document.getElementById("custom-grid");
-const customFillThreeButton = document.getElementById("custom-fill-3");
 const newGameButton = document.getElementById("new-game");
 const hintButton = document.getElementById("hint");
 const checkButton = document.getElementById("check");
@@ -38,25 +34,6 @@ function getCellElement(row, col) {
   return boardElement.querySelector(`[data-row="${row}"][data-col="${col}"]`);
 }
 
-function selectCell(row, col, options = {}) {
-  state.selected = [row, col];
-  renderBoard();
-
-  if (options.focus) {
-    const cell = getCellElement(row, col);
-    if (cell) {
-      cell.focus();
-    }
-  }
-}
-
-function moveSelection(rowDelta, colDelta) {
-  const [currentRow, currentCol] = state.selected ?? [0, 0];
-  const nextRow = (currentRow + rowDelta + 9) % 9;
-  const nextCol = (currentCol + colDelta + 9) % 9;
-  selectCell(nextRow, nextCol, { focus: true });
-}
-
 function getDigitCounts(board) {
   const counts = Array(10).fill(0);
 
@@ -69,54 +46,6 @@ function getDigitCounts(board) {
   }
 
   return counts;
-}
-
-function renderCustomInputs() {
-  customGridElement.innerHTML = "";
-
-  for (let index = 0; index < 9; index += 1) {
-    const wrapper = document.createElement("div");
-    wrapper.className = "custom-box";
-
-    const label = document.createElement("label");
-    label.setAttribute("for", `custom-box-${index}`);
-    label.textContent = `박스 ${index + 1}`;
-
-    const input = document.createElement("input");
-    input.id = `custom-box-${index}`;
-    input.type = "number";
-    input.min = "1";
-    input.max = "9";
-    input.step = "1";
-    input.value = String(state.customTargets[index]);
-    input.addEventListener("input", (event) => {
-      state.customTargets[index] = event.target.value;
-    });
-
-    label.appendChild(input);
-    wrapper.appendChild(label);
-    customGridElement.appendChild(wrapper);
-  }
-}
-
-function syncCustomInputs() {
-  const inputs = customGridElement.querySelectorAll("input");
-  inputs.forEach((input, index) => {
-    input.value = String(state.customTargets[index]);
-  });
-}
-
-function updateDifficultyUI() {
-  const isCustom = state.difficulty === "custom";
-  customPanelElement.classList.toggle("hidden", !isCustom);
-}
-
-function getCustomTargets() {
-  const parsed = state.customTargets.map((value) => Number(value));
-  if (parsed.some((value) => !Number.isInteger(value) || value < 1 || value > 9)) {
-    throw new Error("커스텀 모드는 각 박스에 1부터 9 사이 숫자를 넣어야 합니다.");
-  }
-  return parsed;
 }
 
 function getConflicts(board) {
@@ -248,6 +177,25 @@ function renderBoard() {
   renderNumberStatus();
 }
 
+function selectCell(row, col, options = {}) {
+  state.selected = [row, col];
+  renderBoard();
+
+  if (options.focus) {
+    const cell = getCellElement(row, col);
+    if (cell) {
+      cell.focus();
+    }
+  }
+}
+
+function moveSelection(rowDelta, colDelta) {
+  const [currentRow, currentCol] = state.selected ?? [0, 0];
+  const nextRow = (currentRow + rowDelta + 9) % 9;
+  const nextCol = (currentCol + colDelta + 9) % 9;
+  selectCell(nextRow, nextCol, { focus: true });
+}
+
 function isSolved() {
   return state.board.every((row, rowIndex) =>
     row.every((value, colIndex) => value === state.solution[rowIndex][colIndex]),
@@ -316,10 +264,6 @@ async function loadPuzzle() {
 
   try {
     const params = new URLSearchParams({ difficulty: state.difficulty });
-    if (state.difficulty === "custom") {
-      params.set("boxTargets", getCustomTargets().join(","));
-    }
-
     const response = await fetch(`/api/puzzle?${params.toString()}`);
     if (!response.ok) {
       let message = `Request failed with ${response.status}`;
@@ -487,12 +431,6 @@ function handleKeydown(event) {
 
 difficultyElement.addEventListener("change", (event) => {
   state.difficulty = event.target.value;
-  updateDifficultyUI();
-});
-
-customFillThreeButton.addEventListener("click", () => {
-  state.customTargets = [3, 3, 3, 3, 3, 3, 3, 3, 3];
-  syncCustomInputs();
 });
 
 newGameButton.addEventListener("click", loadPuzzle);
@@ -502,6 +440,4 @@ solveButton.addEventListener("click", revealSolution);
 eraseButton.addEventListener("click", eraseValue);
 window.addEventListener("keydown", handleKeydown);
 
-renderCustomInputs();
-updateDifficultyUI();
 loadPuzzle();

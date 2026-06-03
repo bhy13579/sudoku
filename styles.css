@@ -223,70 +223,9 @@ button.ghost {
   font-size: 1rem;
 }
 
-.hidden {
-  display: none;
-}
-
 .tips p {
   color: var(--muted);
   line-height: 1.55;
-}
-
-.custom-panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-
-.custom-panel-header h2 {
-  margin-bottom: 0;
-}
-
-.custom-copy {
-  margin-bottom: 14px;
-  color: var(--muted);
-  line-height: 1.5;
-}
-
-.mini-button {
-  padding: 8px 12px;
-  border-radius: 12px;
-  box-shadow: none;
-  background: rgba(231, 111, 81, 0.12);
-  color: var(--accent-strong);
-}
-
-.custom-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.custom-box {
-  padding: 10px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid var(--line);
-}
-
-.custom-box label {
-  display: grid;
-  gap: 8px;
-  font-size: 0.82rem;
-  color: var(--muted);
-}
-
-.custom-box input {
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: white;
-  color: var(--ink);
-  font: inherit;
-  font-weight: 700;
 }
 
 .board {
@@ -387,6 +326,8 @@ button.ghost {
 
   .game-layout {
     order: 1;
+    grid-template-columns: 1fr;
+    gap: 16px;
   }
 
   .hero-card {
@@ -411,20 +352,11 @@ button.ghost {
     padding: 12px 14px;
   }
 
-  .game-layout {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
   .control-panel {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .tips {
-    grid-column: 1 / -1;
-  }
-
-  .custom-panel {
     grid-column: 1 / -1;
   }
 }

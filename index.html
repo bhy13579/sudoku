@@ -10,7 +10,7 @@
       href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=2" />
+    <link rel="stylesheet" href="styles.css?v=4" />
   </head>
   <body>
     <main class="app-shell">
@@ -29,7 +29,6 @@
               <option value="easy">Easy</option>
               <option value="medium" selected>Medium</option>
               <option value="hard">Hard</option>
-              <option value="custom">Custom</option>
             </select>
           </label>
 
@@ -50,15 +49,6 @@
         </div>
 
         <aside class="control-panel">
-          <div id="custom-panel" class="panel-block custom-panel hidden">
-            <div class="custom-panel-header">
-              <h2>커스텀 모드</h2>
-              <button id="custom-fill-3" type="button" class="mini-button">전부 3</button>
-            </div>
-            <p class="custom-copy">각 3x3 박스에 처음 보일 숫자 개수를 직접 정하세요.</p>
-            <div id="custom-grid" class="custom-grid" aria-label="Custom box targets"></div>
-          </div>
-
           <div class="panel-block">
             <h2>숫자 현황</h2>
             <button id="erase" class="ghost" type="button">지우기</button>
@@ -75,6 +65,6 @@
       </section>
     </main>
 
-    <script src="app.js?v=2" defer></script>
+    <script src="app.js?v=4" defer></script>
   </body>
 </html>
