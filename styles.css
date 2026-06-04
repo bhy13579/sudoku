@@ -257,6 +257,10 @@ button.ghost {
   box-shadow: none;
 }
 
+.cell.has-notes {
+  padding: 6px;
+}
+
 .cell:hover {
   transform: none;
   box-shadow: none;
@@ -298,6 +302,26 @@ button.ghost {
 
 .cell.box-bottom {
   border-bottom: 3px solid rgba(29, 42, 51, 0.82);
+}
+
+.cell-notes {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  font-size: 0.52em;
+  line-height: 1;
+  color: rgba(29, 42, 51, 0.76);
+}
+
+.cell-note {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
 }
 
 .number-status {
