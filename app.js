@@ -1,7 +1,10 @@
+const GRID_SIZE = 9;
+
 const state = {
   puzzle: [],
   solution: [],
   board: [],
+  notes: createEmptyNotes(),
   fixedCells: new Set(),
   selected: null,
   difficulty: "medium",
@@ -18,6 +21,12 @@ const hintButton = document.getElementById("hint");
 const checkButton = document.getElementById("check");
 const solveButton = document.getElementById("solve");
 const eraseButton = document.getElementById("erase");
+
+function createEmptyNotes() {
+  return Array.from({ length: GRID_SIZE }, () =>
+    Array.from({ length: GRID_SIZE }, () => new Set()),
+  );
+}
 
 function cloneBoard(board) {
   return board.map((row) => [...row]);
@@ -58,21 +67,21 @@ function getDigitCounts(board) {
 function getConflicts(board) {
   const conflicts = new Set();
 
-  for (let row = 0; row < 9; row += 1) {
-    for (let col = 0; col < 9; col += 1) {
+  for (let row = 0; row < GRID_SIZE; row += 1) {
+    for (let col = 0; col < GRID_SIZE; col += 1) {
       const value = board[row][col];
       if (!value) {
         continue;
       }
 
-      for (let compareCol = 0; compareCol < 9; compareCol += 1) {
+      for (let compareCol = 0; compareCol < GRID_SIZE; compareCol += 1) {
         if (compareCol !== col && board[row][compareCol] === value) {
           conflicts.add(cellKey(row, col));
           conflicts.add(cellKey(row, compareCol));
         }
       }
 
-      for (let compareRow = 0; compareRow < 9; compareRow += 1) {
+      for (let compareRow = 0; compareRow < GRID_SIZE; compareRow += 1) {
         if (compareRow !== row && board[compareRow][col] === value) {
           conflicts.add(cellKey(row, col));
           conflicts.add(cellKey(compareRow, col));
@@ -131,28 +140,55 @@ function renderNumberStatus() {
   }
 }
 
+function renderNotes(row, col) {
+  const notes = state.notes[row][col];
+  const notesGrid = document.createElement("span");
+  notesGrid.className = "cell-notes";
+  notesGrid.setAttribute("aria-hidden", "true");
+
+  for (let value = 1; value <= 9; value += 1) {
+    const note = document.createElement("span");
+    note.className = "cell-note";
+    if (notes.has(value)) {
+      note.textContent = String(value);
+    } else {
+      note.innerHTML = "&nbsp;";
+    }
+    notesGrid.appendChild(note);
+  }
+
+  return notesGrid;
+}
+
 function renderBoard() {
   boardElement.innerHTML = "";
   const conflicts = getConflicts(state.board);
 
-  for (let row = 0; row < 9; row += 1) {
-    for (let col = 0; col < 9; col += 1) {
+  for (let row = 0; row < GRID_SIZE; row += 1) {
+    for (let col = 0; col < GRID_SIZE; col += 1) {
       const value = state.board[row][col];
       const button = document.createElement("button");
       const key = cellKey(row, col);
 
       button.type = "button";
       button.className = "cell";
-      button.textContent = value || "";
       button.dataset.row = String(row);
       button.dataset.col = String(col);
       button.setAttribute("aria-label", `${row + 1}행 ${col + 1}열`);
       button.tabIndex = state.selected && state.selected[0] === row && state.selected[1] === col ? 0 : -1;
 
+      if (value) {
+        button.textContent = String(value);
+      } else {
+        button.appendChild(renderNotes(row, col));
+      }
+
       if (state.fixedCells.has(key)) {
         button.classList.add("fixed");
       } else if (value) {
         button.classList.add("user");
+      } else if (state.notes[row][col].size > 0) {
+        button.classList.add("has-notes");
       }
 
       if (state.selected && state.selected[0] === row && state.selected[1] === col) {
@@ -198,8 +234,8 @@ function selectCell(row, col, options = {}) {
 
 function moveSelection(rowDelta, colDelta) {
   const [currentRow, currentCol] = state.selected ?? [0, 0];
-  const nextRow = (currentRow + rowDelta + 9) % 9;
-  const nextCol = (currentCol + colDelta + 9) % 9;
+  const nextRow = (currentRow + rowDelta + GRID_SIZE) % GRID_SIZE;
+  const nextCol = (currentCol + colDelta + GRID_SIZE) % GRID_SIZE;
   selectCell(nextRow, nextCol, { focus: true });
 }
 
@@ -209,7 +245,41 @@ function isSolved() {
   );
 }
 
+function clearCellNotes(row, col) {
+  state.notes[row][col].clear();
+}
+
+function toggleNote(value) {
+  if (!state.selected) {
+    setStatus("먼저 메모를 넣을 칸을 선택해주세요.", "warning");
+    return;
+  }
+
+  const [row, col] = state.selected;
+  const key = cellKey(row, col);
+  if (state.fixedCells.has(key) || state.board[row][col] !== 0) {
+    return;
+  }
+
+  if (state.notes[row][col].has(value)) {
+    state.notes[row][col].delete(value);
+  } else {
+    state.notes[row][col].add(value);
+  }
+
+  renderBoard();
+  const cell = getCellElement(row, col);
+  if (cell) {
+    cell.focus();
+  }
+}
+
 function applyValue(value) {
+  if (state.memoMode) {
+    toggleNote(value);
+    return;
+  }
+
   if (!state.selected) {
     setStatus("먼저 숫자를 넣을 칸을 선택해주세요.", "warning");
     return;
@@ -223,6 +293,7 @@ function applyValue(value) {
   }
 
   state.board[row][col] = value;
+  clearCellNotes(row, col);
   renderBoard();
 
   if (isSolved()) {
@@ -243,12 +314,22 @@ function eraseValue() {
     return;
   }
 
-  state.board[row][col] = 0;
+  if (state.board[row][col] !== 0) {
+    state.board[row][col] = 0;
+  } else if (state.notes[row][col].size > 0) {
+    clearCellNotes(row, col);
+  }
+
   renderBoard();
+  const cell = getCellElement(row, col);
+  if (cell) {
+    cell.focus();
+  }
 }
 
 async function loadPuzzle() {
   state.selected = [0, 0];
+  state.notes = createEmptyNotes();
   setStatus("새 퍼즐을 불러오는 중입니다...");
 
   try {
@@ -273,8 +354,8 @@ async function loadPuzzle() {
     state.board = cloneBoard(data.puzzle);
     state.fixedCells = new Set();
 
-    for (let row = 0; row < 9; row += 1) {
-      for (let col = 0; col < 9; col += 1) {
+    for (let row = 0; row < GRID_SIZE; row += 1) {
+      for (let col = 0; col < GRID_SIZE; col += 1) {
         if (state.puzzle[row][col] !== 0) {
           state.fixedCells.add(cellKey(row, col));
         }
@@ -305,8 +386,8 @@ function fillHint() {
   }
 
   if (candidates.length === 0) {
-    for (let row = 0; row < 9; row += 1) {
-      for (let col = 0; col < 9; col += 1) {
+    for (let row = 0; row < GRID_SIZE; row += 1) {
+      for (let col = 0; col < GRID_SIZE; col += 1) {
         if (state.board[row][col] !== state.solution[row][col]) {
           candidates.push([row, col]);
         }
@@ -321,6 +402,7 @@ function fillHint() {
 
   const [row, col] = candidates[Math.floor(Math.random() * candidates.length)];
   state.board[row][col] = state.solution[row][col];
+  clearCellNotes(row, col);
   selectCell(row, col, { focus: true });
 
   if (isSolved()) {
@@ -334,8 +416,8 @@ function checkBoard() {
   const wrongCells = [];
   const emptyCells = [];
 
-  for (let row = 0; row < 9; row += 1) {
-    for (let col = 0; col < 9; col += 1) {
+  for (let row = 0; row < GRID_SIZE; row += 1) {
+    for (let col = 0; col < GRID_SIZE; col += 1) {
       if (state.board[row][col] === 0) {
         emptyCells.push([row, col]);
       } else if (state.board[row][col] !== state.solution[row][col]) {
@@ -363,6 +445,7 @@ function checkBoard() {
 
 function revealSolution() {
   state.board = cloneBoard(state.solution);
+  state.notes = createEmptyNotes();
   renderBoard();
   setStatus("정답을 모두 표시했습니다.", "success");
 }
