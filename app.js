@@ -5,12 +5,14 @@ const state = {
   fixedCells: new Set(),
   selected: null,
   difficulty: "medium",
+  memoMode: false,
 };
 
 const boardElement = document.getElementById("board");
 const difficultyElement = document.getElementById("difficulty");
 const statusElement = document.getElementById("status");
 const numberStatusElement = document.getElementById("number-status");
+const memoButton = document.getElementById("memo");
 const newGameButton = document.getElementById("new-game");
 const hintButton = document.getElementById("hint");
 const checkButton = document.getElementById("check");
@@ -28,6 +30,11 @@ function cellKey(row, col) {
 function setStatus(message, tone = "") {
   statusElement.textContent = message;
   statusElement.className = `status${tone ? ` ${tone}` : ""}`;
+}
+
+function updateMemoButton() {
+  memoButton.setAttribute("aria-pressed", String(state.memoMode));
+  memoButton.classList.toggle("is-active", state.memoMode);
 }
 
 function getCellElement(row, col) {
@@ -200,18 +207,6 @@ function isSolved() {
   return state.board.every((row, rowIndex) =>
     row.every((value, colIndex) => value === state.solution[rowIndex][colIndex]),
   );
-}
-
-function findFirstWrongCell() {
-  for (let row = 0; row < 9; row += 1) {
-    for (let col = 0; col < 9; col += 1) {
-      const value = state.board[row][col];
-      if (value !== 0 && value !== state.solution[row][col]) {
-        return [row, col];
-      }
-    }
-  }
-  return null;
 }
 
 function applyValue(value) {
@@ -432,6 +427,11 @@ hintButton.addEventListener("click", fillHint);
 checkButton.addEventListener("click", checkBoard);
 solveButton.addEventListener("click", revealSolution);
 eraseButton.addEventListener("click", eraseValue);
+memoButton.addEventListener("click", () => {
+  state.memoMode = !state.memoMode;
+  updateMemoButton();
+});
 window.addEventListener("keydown", handleKeydown);
 
+updateMemoButton();
 loadPuzzle();

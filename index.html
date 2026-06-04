@@ -10,7 +10,7 @@
       href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=4" />
+    <link rel="stylesheet" href="styles.css?v=5" />
   </head>
   <body>
     <main class="app-shell">
@@ -51,8 +51,11 @@
         <aside class="control-panel">
           <div class="panel-block">
             <h2>숫자 현황</h2>
-            <button id="erase" class="ghost" type="button">지우기</button>
             <div id="number-status" class="number-status" aria-label="Number status"></div>
+            <div class="action-row">
+              <button id="memo" class="ghost toggle-button" type="button" aria-pressed="false">메모</button>
+              <button id="erase" class="ghost" type="button">지우기</button>
+            </div>
           </div>
 
           <div class="panel-block tips">
@@ -65,6 +68,6 @@
       </section>
     </main>
 
-    <script src="app.js?v=4" defer></script>
+    <script src="app.js?v=5" defer></script>
   </body>
 </html>
