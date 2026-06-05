@@ -285,7 +285,7 @@ button.ghost {
 
 .cell.fixed {
   color: var(--fixed);
-  background: #f1f3f5;
+  background: #fffdf8;
 }
 
 .cell.user {
@@ -300,6 +300,14 @@ button.ghost {
 
 .cell.peer {
   background: rgba(242, 204, 143, 0.32);
+}
+
+.cell.same-value {
+  background: rgba(242, 204, 143, 0.42);
+}
+
+.cell.peer.same-value {
+  background: rgba(242, 204, 143, 0.56);
 }
 
 .cell.conflict {
@@ -358,6 +366,11 @@ button.ghost {
 }
 
 .number-status-item {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   min-height: 42px;
   display: grid;
   place-items: center;
@@ -365,6 +378,18 @@ button.ghost {
   line-height: 1;
   font-weight: 700;
   color: var(--accent-strong);
+}
+
+.number-status-item:hover {
+  transform: none;
+  box-shadow: none;
+  background: transparent;
+  color: var(--ink);
+}
+
+.number-status-item:focus-visible {
+  outline: 2px solid var(--selected-ring);
+  outline-offset: 2px;
 }
 
 .number-status-item.is-complete {
