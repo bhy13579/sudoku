@@ -238,7 +238,7 @@ function renderBoard() {
       }
 
       button.addEventListener("click", () => {
-        selectCell(row, col, { focus: true });
+        selectCell(row, col, { focus: true, toggleOff: true });
       });
 
       boardElement.appendChild(button);
@@ -249,6 +249,15 @@ function renderBoard() {
 }
 
 function selectCell(row, col, options = {}) {
+  const isSameSelection =
+    state.selected && state.selected[0] === row && state.selected[1] === col;
+
+  if (options.toggleOff && isSameSelection) {
+    state.selected = null;
+    renderBoard();
+    return;
+  }
+
   state.selected = [row, col];
   renderBoard();
 
@@ -528,7 +537,7 @@ function handleKeydown(event) {
     return;
   }
 
-  if (event.key === "Backspace" || event.key === "Delete" || event.key === "0") {
+  if (event.key === "Backspace" || event.key === "Delete") {
     eraseValue();
   }
 }
