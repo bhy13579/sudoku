@@ -122,18 +122,40 @@ function isPeer(row, col, selectedRow, selectedCol) {
   return sameRow || sameCol || sameBox;
 }
 
+function isMatchingValue(row, col, selectedRow, selectedCol) {
+  if (selectedRow === null || selectedCol === null) {
+    return false;
+  }
+
+  if (row === selectedRow && col === selectedCol) {
+    return false;
+  }
+
+  const selectedValue = state.board[selectedRow][selectedCol];
+  if (!selectedValue) {
+    return false;
+  }
+
+  return state.board[row][col] === selectedValue;
+}
+
 function renderNumberStatus() {
   numberStatusElement.innerHTML = "";
   const counts = getDigitCounts(state.board);
 
   for (let value = 1; value <= 9; value += 1) {
-    const item = document.createElement("span");
+    const item = document.createElement("button");
     item.className = "number-status-item";
+    item.type = "button";
     item.textContent = String(value);
     item.setAttribute("aria-label", `${value} used ${counts[value]} of 9`);
+    item.addEventListener("click", () => {
+      applyValue(value);
+    });
 
     if (counts[value] >= 9) {
       item.classList.add("is-complete");
+      item.disabled = true;
     }
 
     numberStatusElement.appendChild(item);
@@ -193,8 +215,14 @@ function renderBoard() {
 
       if (state.selected && state.selected[0] === row && state.selected[1] === col) {
         button.classList.add("selected");
-      } else if (state.selected && isPeer(row, col, state.selected[0], state.selected[1])) {
-        button.classList.add("peer");
+      } else if (state.selected) {
+        if (isPeer(row, col, state.selected[0], state.selected[1])) {
+          button.classList.add("peer");
+        }
+
+        if (isMatchingValue(row, col, state.selected[0], state.selected[1])) {
+          button.classList.add("same-value");
+        }
       }
 
       if (conflicts.has(key)) {
@@ -295,6 +323,10 @@ function applyValue(value) {
   state.board[row][col] = value;
   clearCellNotes(row, col);
   renderBoard();
+  const cell = getCellElement(row, col);
+  if (cell) {
+    cell.focus();
+  }
 
   if (isSolved()) {
     setStatus("완성했습니다! 아주 잘했어요.", "success");

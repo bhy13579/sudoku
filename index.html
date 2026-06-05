@@ -10,7 +10,7 @@
       href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=5" />
+    <link rel="stylesheet" href="styles.css?v=9" />
   </head>
   <body>
     <main class="app-shell">
@@ -45,19 +45,19 @@
 
       <section class="game-layout">
         <div class="board-panel">
-          <div id="board" class="board" aria-label="Sudoku board"></div>
-        </div>
-
-        <aside class="control-panel">
-          <div class="panel-block">
-            <h2>숫자 현황</h2>
+          <div class="board-frame">
+            <div id="board" class="board" aria-label="Sudoku board"></div>
+          </div>
+          <div class="board-tools">
             <div id="number-status" class="number-status" aria-label="Number status"></div>
             <div class="action-row">
               <button id="memo" class="ghost toggle-button" type="button" aria-pressed="false">메모</button>
               <button id="erase" class="ghost" type="button">지우기</button>
             </div>
           </div>
+        </div>
 
+        <aside class="control-panel">
           <div class="panel-block tips">
             <h2>조작법</h2>
             <p>칸을 클릭한 뒤 숫자를 누르거나 키보드 `1`부터 `9`를 입력하세요.</p>
@@ -68,6 +68,6 @@
       </section>
     </main>
 
-    <script src="app.js?v=5" defer></script>
+    <script src="app.js?v=9" defer></script>
   </body>
 </html>
