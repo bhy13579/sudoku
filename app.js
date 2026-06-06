@@ -1,5 +1,5 @@
 const GRID_SIZE = 9;
-const STORAGE_KEY = "sudoku-studio-state-v1";
+const STORAGE_KEY = "sudoku-studio-state-v2";
 const DIFFICULTIES = new Set(["easy", "medium", "hard"]);
 
 const state = {
@@ -11,6 +11,7 @@ const state = {
   selected: null,
   difficulty: "medium",
   memoMode: false,
+  gameCleared: false,
 };
 
 const boardElement = document.getElementById("board");
@@ -20,8 +21,9 @@ const numberStatusElement = document.getElementById("number-status");
 const memoButton = document.getElementById("memo");
 const newGameButton = document.getElementById("new-game");
 const hintButton = document.getElementById("hint");
-const checkButton = document.getElementById("check");
 const eraseButton = document.getElementById("erase");
+const clearModalElement = document.getElementById("clear-modal");
+const clearStartButton = document.getElementById("clear-start");
 
 function createEmptyNotes() {
   return Array.from({ length: GRID_SIZE }, () =>
@@ -100,6 +102,17 @@ function buildFixedCells(puzzle) {
   return fixedCells;
 }
 
+function openClearModal() {
+  clearModalElement.hidden = false;
+  clearModalElement.setAttribute("aria-hidden", "false");
+  clearStartButton.focus();
+}
+
+function closeClearModal() {
+  clearModalElement.hidden = true;
+  clearModalElement.setAttribute("aria-hidden", "true");
+}
+
 function saveState() {
   if (!isValidBoard(state.puzzle) || !isValidBoard(state.solution) || !isValidBoard(state.board)) {
     return;
@@ -113,6 +126,7 @@ function saveState() {
     selected: state.selected ? [...state.selected] : null,
     difficulty: state.difficulty,
     memoMode: state.memoMode,
+    gameCleared: state.gameCleared,
   };
 
   try {
@@ -157,6 +171,7 @@ function restoreState() {
         : [0, 0];
     state.difficulty = DIFFICULTIES.has(savedState.difficulty) ? savedState.difficulty : "medium";
     state.memoMode = Boolean(savedState.memoMode);
+    state.gameCleared = Boolean(savedState.gameCleared);
     state.fixedCells = buildFixedCells(state.puzzle);
 
     difficultyElement.value = state.difficulty;
@@ -170,6 +185,7 @@ function restoreState() {
       }
     }
 
+    closeClearModal();
     setStatus("이전 게임을 이어서 불러왔습니다.");
     return true;
   } catch (error) {
@@ -193,6 +209,12 @@ function setStatus(message, tone = "") {
 function updateMemoButton() {
   memoButton.setAttribute("aria-pressed", String(state.memoMode));
   memoButton.classList.toggle("is-active", state.memoMode);
+}
+
+function toggleMemoMode() {
+  state.memoMode = !state.memoMode;
+  updateMemoButton();
+  saveState();
 }
 
 function getCellElement(row, col) {
@@ -434,6 +456,25 @@ function clearCellNotes(row, col) {
   state.notes[row][col].clear();
 }
 
+function completeGame() {
+  if (state.gameCleared) {
+    return;
+  }
+
+  state.gameCleared = true;
+  state.memoMode = false;
+  updateMemoButton();
+  saveState();
+  setStatus("축하합니다! 게임을 클리어 했습니다!", "success");
+  openClearModal();
+}
+
+function maybeCompleteGame() {
+  if (isSolved()) {
+    completeGame();
+  }
+}
+
 function toggleNote(value) {
   if (!state.selected) {
     setStatus("먼저 메모를 넣을 칸을 선택해주세요.", "warning");
@@ -490,10 +531,7 @@ function applyValue(value) {
   }
 
   saveState();
-
-  if (isSolved()) {
-    setStatus("완성했습니다! 아주 잘했어요.", "success");
-  }
+  maybeCompleteGame();
 }
 
 function eraseValue() {
@@ -516,17 +554,23 @@ function eraseValue() {
     clearCellNotes(row, col);
   }
 
+  state.gameCleared = false;
+  closeClearModal();
   renderBoard();
+
   const cell = getCellElement(row, col);
   if (cell) {
     cell.focus();
   }
+
   saveState();
 }
 
 async function loadPuzzle() {
   state.selected = [0, 0];
   state.notes = createEmptyNotes();
+  state.gameCleared = false;
+  closeClearModal();
   setStatus("퍼즐을 불러오는 중입니다...");
 
   try {
@@ -592,7 +636,7 @@ function fillHint() {
   }
 
   if (candidates.length === 0) {
-    setStatus("이미 모든 칸이 정답입니다.", "success");
+    maybeCompleteGame();
     return;
   }
 
@@ -600,43 +644,8 @@ function fillHint() {
   state.board[row][col] = state.solution[row][col];
   clearCellNotes(row, col);
   selectCell(row, col, { focus: true });
-
-  if (isSolved()) {
-    setStatus("마지막 힌트까지 반영되어 퍼즐이 완성되었습니다.", "success");
-  } else {
-    setStatus(`${row + 1}행 ${col + 1}열에 힌트를 채웠습니다.`);
-  }
-}
-
-function checkBoard() {
-  const wrongCells = [];
-  const emptyCells = [];
-
-  for (let row = 0; row < GRID_SIZE; row += 1) {
-    for (let col = 0; col < GRID_SIZE; col += 1) {
-      if (state.board[row][col] === 0) {
-        emptyCells.push([row, col]);
-      } else if (state.board[row][col] !== state.solution[row][col]) {
-        wrongCells.push([row, col]);
-      }
-    }
-  }
-
-  renderBoard();
-
-  if (wrongCells.length === 0 && emptyCells.length === 0) {
-    setStatus("정답입니다. 퍼즐을 완성했어요.", "success");
-    return;
-  }
-
-  if (wrongCells.length > 0) {
-    const [row, col] = wrongCells[0];
-    selectCell(row, col, { focus: true });
-    setStatus(`틀린 칸이 ${wrongCells.length}개 있습니다. 첫 번째는 ${row + 1}행 ${col + 1}열입니다.`, "warning");
-    return;
-  }
-
-  setStatus(`아직 빈칸이 ${emptyCells.length}개 남아 있습니다.`, "warning");
+  saveState();
+  maybeCompleteGame();
 }
 
 function handleKeydown(event) {
@@ -648,7 +657,7 @@ function handleKeydown(event) {
       target.tagName === "TEXTAREA" ||
       target.isContentEditable);
 
-  if (typingContext) {
+  if (typingContext || !clearModalElement.hidden) {
     return;
   }
 
@@ -676,6 +685,12 @@ function handleKeydown(event) {
     return;
   }
 
+  if (event.key.toLowerCase() === "m") {
+    event.preventDefault();
+    toggleMemoMode();
+    return;
+  }
+
   if (!state.selected) {
     return;
   }
@@ -697,12 +712,13 @@ difficultyElement.addEventListener("change", (event) => {
 
 newGameButton.addEventListener("click", loadPuzzle);
 hintButton.addEventListener("click", fillHint);
-checkButton.addEventListener("click", checkBoard);
 eraseButton.addEventListener("click", eraseValue);
-memoButton.addEventListener("click", () => {
-  state.memoMode = !state.memoMode;
-  updateMemoButton();
+memoButton.addEventListener("click", toggleMemoMode);
+clearStartButton.addEventListener("click", () => {
+  state.gameCleared = false;
+  closeClearModal();
   saveState();
+  loadPuzzle();
 });
 
 window.addEventListener("keydown", handleKeydown);
@@ -714,6 +730,7 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
+closeClearModal();
 updateMemoButton();
 if (!restoreState()) {
   loadPuzzle();
