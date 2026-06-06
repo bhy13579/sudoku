@@ -215,6 +215,49 @@ button.ghost {
   background: rgba(242, 132, 130, 0.14);
 }
 
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(29, 42, 51, 0.34);
+  backdrop-filter: blur(10px);
+}
+
+.modal-overlay[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: min(100%, 480px);
+  padding: 28px 24px;
+  border-radius: 28px;
+  background: rgba(255, 252, 247, 0.98);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 28px 64px rgba(25, 38, 46, 0.18);
+  display: grid;
+  gap: 22px;
+  text-align: center;
+}
+
+.modal-card h2 {
+  margin: 0;
+  font-size: clamp(1.15rem, 2.8vw, 1.65rem);
+  line-height: 1.5;
+}
+
+.modal-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.modal-button {
+  width: 100%;
+}
+
 .game-layout {
   display: grid;
   grid-template-columns: minmax(320px, 1fr) 300px;
@@ -496,5 +539,14 @@ button.ghost {
 
   .toolbar-group {
     width: 100%;
+  }
+
+  .modal-card {
+    padding: 24px 18px;
+    border-radius: 22px;
+  }
+
+  .modal-actions {
+    grid-template-columns: 1fr;
   }
 }
