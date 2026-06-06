@@ -1,5 +1,5 @@
 const GRID_SIZE = 9;
-const STORAGE_KEY = "sudoku-studio-state-v2";
+const STORAGE_KEY = "sudoku-studio-state-v3";
 const DIFFICULTIES = new Set(["easy", "medium", "hard"]);
 
 const state = {
@@ -24,6 +24,7 @@ const hintButton = document.getElementById("hint");
 const eraseButton = document.getElementById("erase");
 const clearModalElement = document.getElementById("clear-modal");
 const clearStartButton = document.getElementById("clear-start");
+const clearCancelButton = document.getElementById("clear-cancel");
 
 function createEmptyNotes() {
   return Array.from({ length: GRID_SIZE }, () =>
@@ -126,7 +127,6 @@ function saveState() {
     selected: state.selected ? [...state.selected] : null,
     difficulty: state.difficulty,
     memoMode: state.memoMode,
-    gameCleared: state.gameCleared,
   };
 
   try {
@@ -171,12 +171,13 @@ function restoreState() {
         : [0, 0];
     state.difficulty = DIFFICULTIES.has(savedState.difficulty) ? savedState.difficulty : "medium";
     state.memoMode = Boolean(savedState.memoMode);
-    state.gameCleared = Boolean(savedState.gameCleared);
+    state.gameCleared = false;
     state.fixedCells = buildFixedCells(state.puzzle);
 
     difficultyElement.value = state.difficulty;
     updateMemoButton();
     renderBoard();
+    closeClearModal();
 
     if (state.selected) {
       const cell = getCellElement(state.selected[0], state.selected[1]);
@@ -185,7 +186,6 @@ function restoreState() {
       }
     }
 
-    closeClearModal();
     setStatus("이전 게임을 이어서 불러왔습니다.");
     return true;
   } catch (error) {
@@ -657,7 +657,16 @@ function handleKeydown(event) {
       target.tagName === "TEXTAREA" ||
       target.isContentEditable);
 
-  if (typingContext || !clearModalElement.hidden) {
+  if (typingContext) {
+    return;
+  }
+
+  if (!clearModalElement.hidden) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeClearModal();
+      saveState();
+    }
     return;
   }
 
@@ -715,10 +724,12 @@ hintButton.addEventListener("click", fillHint);
 eraseButton.addEventListener("click", eraseValue);
 memoButton.addEventListener("click", toggleMemoMode);
 clearStartButton.addEventListener("click", () => {
-  state.gameCleared = false;
+  closeClearModal();
+  loadPuzzle();
+});
+clearCancelButton.addEventListener("click", () => {
   closeClearModal();
   saveState();
-  loadPuzzle();
 });
 
 window.addEventListener("keydown", handleKeydown);
