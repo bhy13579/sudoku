@@ -10,7 +10,7 @@
       href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=15" />
+    <link rel="stylesheet" href="styles.css?v=20" />
   </head>
   <body>
     <main class="app-shell">
@@ -33,7 +33,6 @@
 
             <div class="toolbar-actions">
               <button id="new-game" class="primary" type="button">새 게임</button>
-              <button id="hint" type="button">힌트</button>
             </div>
           </div>
         </div>
@@ -43,14 +42,36 @@
 
       <section class="game-layout">
         <div class="board-panel">
+          <div class="board-meta">
+            <div class="timer-cluster" aria-label="Game timer">
+              <span id="timer" class="timer-display">00:00</span>
+              <button
+                id="timer-toggle"
+                class="ghost timer-button"
+                type="button"
+                aria-pressed="false"
+                aria-label="일시정지"
+                title="일시정지"
+              >
+                <img src="pause.svg" alt="" class="timer-icon" />
+              </button>
+            </div>
+          </div>
+
           <div class="board-frame">
             <div id="board" class="board" aria-label="Sudoku board"></div>
           </div>
+
           <div class="board-tools">
             <div id="number-status" class="number-status" aria-label="Number status"></div>
             <div class="action-row">
-              <button id="memo" class="ghost toggle-button" type="button" aria-pressed="false">메모</button>
+              <button id="undo" class="ghost" type="button">되돌리기</button>
               <button id="erase" class="ghost" type="button">지우기</button>
+              <button id="memo" class="ghost toggle-button" type="button" aria-pressed="false">메모</button>
+              <button id="hint" class="ghost hint-button" type="button">
+                <span class="hint-label">힌트</span>
+                <span id="hint-count" class="hint-count">(3/3)</span>
+              </button>
             </div>
           </div>
         </div>
@@ -58,10 +79,11 @@
         <aside class="control-panel">
           <div class="panel-block tips">
             <h2>조작법</h2>
-            <p>칸을 클릭한 뒤 숫자 버튼을 누르거나 키보드 `1`부터 `9`를 입력하세요.</p>
-            <p>방향키로 선택 칸을 이동할 수 있고, `Backspace`, `Delete`로 지울 수 있습니다.</p>
-            <p>`m` 키를 누르면 메모 모드를 켜고 끌 수 있습니다.</p>
-            <p>같은 줄, 같은 칸, 같은 3x3 박스 안에서 충돌하는 숫자는 붉게 표시됩니다.</p>
+            <p>1. 칸을 클릭한 뒤 숫자 버튼이나 키보드 `1`부터 `9`까지를 눌러 입력합니다.</p>
+            <p>2. 방향키로 선택 칸을 움직이고, `Backspace` 또는 `Delete`로 지울 수 있습니다.</p>
+            <p>3. `m` 키로 메모 모드를 켜고 끌 수 있습니다.</p>
+            <p>4. `h` 키로 힌트를 사용할 수 있습니다.</p>
+            <p>5. 같은 줄, 같은 칸, 같은 3x3 박스 안에서 충돌하는 숫자는 붉게 표시됩니다.</p>
           </div>
         </aside>
       </section>
@@ -77,6 +99,6 @@
       </div>
     </div>
 
-    <script src="app.js?v=16" defer></script>
+    <script src="app.js?v=20" defer></script>
   </body>
 </html>

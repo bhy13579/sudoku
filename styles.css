@@ -271,6 +271,61 @@ button.ghost {
   gap: 18px;
 }
 
+.board-meta {
+  max-width: 720px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.timer-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.timer-display {
+  min-width: 78px;
+  text-align: right;
+  font-size: 1.15rem;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-button {
+  width: 46px;
+  min-width: 46px;
+  height: 46px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+}
+
+.timer-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+  box-shadow: 0 10px 22px rgba(22, 35, 43, 0.08);
+}
+
+.timer-button.is-paused {
+  background: var(--accent-soft);
+}
+
+.timer-icon {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.timer-button.is-paused .timer-icon {
+  opacity: 0.58;
+}
+
 .board-frame {
   max-width: 720px;
   width: 100%;
@@ -308,7 +363,6 @@ button.ghost {
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 0;
-  max-width: none;
   width: 100%;
   margin: 0;
   overflow: hidden;
@@ -363,11 +417,11 @@ button.ghost {
 }
 
 .cell.same-value {
-  background: rgba(242, 204, 143, 0.42);
+  background: rgba(242, 204, 143, 0.58);
 }
 
 .cell.peer.same-value {
-  background: rgba(242, 204, 143, 0.56);
+  background: rgba(242, 204, 143, 0.68);
 }
 
 .cell.conflict {
@@ -403,13 +457,6 @@ button.ghost {
   height: 100%;
 }
 
-.number-status {
-  display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
-  gap: 8px;
-  align-items: center;
-}
-
 .board-tools {
   display: grid;
   gap: 14px;
@@ -418,11 +465,11 @@ button.ghost {
   margin: 0 auto;
 }
 
-.action-row {
+.number-status {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 14px;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 8px;
+  align-items: center;
 }
 
 .number-status-item {
@@ -454,6 +501,48 @@ button.ghost {
 
 .number-status-item.is-complete {
   visibility: hidden;
+}
+
+.action-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.action-row button:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+  box-shadow: 0 10px 22px rgba(22, 35, 43, 0.08);
+}
+
+.hint-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding-right: 52px;
+  text-align: center;
+}
+
+.hint-label {
+  display: block;
+  width: 100%;
+}
+
+.hint-count {
+  position: absolute;
+  top: 7px;
+  right: 10px;
+  font-size: 0.72rem;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+
+.hint-button:disabled .hint-count,
+.hint-button.is-empty .hint-count {
+  color: var(--muted);
 }
 
 @media (max-width: 940px) {
@@ -548,5 +637,9 @@ button.ghost {
 
   .modal-actions {
     grid-template-columns: 1fr;
+  }
+
+  .action-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
