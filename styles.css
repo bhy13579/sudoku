@@ -518,22 +518,19 @@ button.ghost {
 }
 
 .hint-button {
-  position: relative;
-  display: grid;
-  place-items: center;
-  padding-right: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   text-align: center;
+  white-space: nowrap;
 }
 
 .hint-label {
-  display: block;
-  width: 100%;
+  display: inline-block;
 }
 
 .hint-count {
-  position: absolute;
-  top: 7px;
-  right: 10px;
   font-size: 0.72rem;
   line-height: 1;
   font-weight: 700;
