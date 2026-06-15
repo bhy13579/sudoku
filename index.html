@@ -85,6 +85,23 @@
             <p>4. `h` 키로 힌트를 사용할 수 있습니다.</p>
             <p>5. 같은 줄, 같은 칸, 같은 3x3 박스 안에서 충돌하는 숫자는 붉게 표시됩니다.</p>
           </div>
+
+          <div class="panel-block leaderboard">
+            <div class="leaderboard-header">
+              <h2>Top 10</h2>
+              <label class="leaderboard-filter" for="leaderboard-difficulty">
+                <span class="sr-only">리더보드 난이도</span>
+                <select id="leaderboard-difficulty" class="leaderboard-select">
+                  <option value="easy">Easy</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="hard">Hard</option>
+                </select>
+              </label>
+            </div>
+            <ol id="leaderboard-list" class="leaderboard-list">
+              <li class="leaderboard-empty">기록이 아직 없습니다.</li>
+            </ol>
+          </div>
         </aside>
       </section>
     </main>

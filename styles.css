@@ -354,6 +354,66 @@ button.ghost {
   font-size: 1rem;
 }
 
+.leaderboard {
+  display: grid;
+  gap: 14px;
+}
+
+.leaderboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.leaderboard-header h2 {
+  margin-bottom: 0;
+}
+
+.leaderboard-filter {
+  min-width: 0;
+}
+
+.leaderboard-select {
+  min-width: 110px;
+  padding: 8px 28px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--accent-strong);
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.leaderboard-list {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 10px;
+  color: var(--ink);
+}
+
+.leaderboard-list li {
+  line-height: 1.35;
+}
+
+.leaderboard-empty {
+  color: var(--muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .tips p {
   color: var(--muted);
   line-height: 1.55;
