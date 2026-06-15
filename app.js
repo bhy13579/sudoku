@@ -291,6 +291,14 @@ function toggleTimer() {
   }
 }
 
+function resumeTimerForBoardChange() {
+  if (!state.timerPaused || state.gameCleared) {
+    return;
+  }
+
+  resumeTimer({ persist: false });
+}
+
 function openClearModal() {
   clearModalElement.hidden = false;
   clearModalElement.setAttribute("aria-hidden", "false");
@@ -766,6 +774,7 @@ function toggleNote(value) {
     return;
   }
 
+  resumeTimerForBoardChange();
   pushHistory();
   if (state.notes[row][col].has(value)) {
     state.notes[row][col].delete(value);
@@ -808,6 +817,7 @@ function applyValue(value) {
     return;
   }
 
+  resumeTimerForBoardChange();
   pushHistory();
   state.board[row][col] = value;
   clearCellNotes(row, col);
@@ -844,6 +854,7 @@ function eraseValue() {
     return;
   }
 
+  resumeTimerForBoardChange();
   pushHistory();
   if (state.board[row][col] !== 0) {
     state.board[row][col] = 0;
@@ -958,6 +969,7 @@ function fillHint() {
     return;
   }
 
+  resumeTimerForBoardChange();
   pushHistory();
   const [row, col] = candidates[Math.floor(Math.random() * candidates.length)];
   state.hintsUsed += 1;
