@@ -1277,6 +1277,12 @@ function handleKeydown(event) {
     return;
   }
 
+  if (event.key === " ") {
+    event.preventDefault();
+    toggleTimer();
+    return;
+  }
+
   if (!state.selected) {
     return;
   }
