@@ -2,7 +2,9 @@ const GRID_SIZE = 9;
 const MAX_HINTS = 3;
 const STORAGE_KEY = "sudoku-studio-state-v4";
 const THEME_STORAGE_KEY = "sudoku-studio-theme-v1";
+const LEADERBOARD_STORAGE_KEY = "sudoku-studio-leaderboard-v1";
 const DIFFICULTIES = new Set(["easy", "medium", "hard"]);
+const LEADERBOARD_LIMIT = 10;
 
 const state = {
   puzzle: [],
@@ -20,6 +22,12 @@ const state = {
   timerStartedAt: null,
   timerPaused: false,
   darkMode: false,
+  leaderboard: {
+    easy: [],
+    medium: [],
+    hard: [],
+  },
+  pendingLeaderboardRecord: null,
 };
 
 const bodyElement = document.body;
@@ -37,9 +45,16 @@ const timerElement = document.getElementById("timer");
 const timerToggleButton = document.getElementById("timer-toggle");
 const themeToggleButton = document.getElementById("theme-toggle");
 const themeIconElement = document.getElementById("theme-icon");
+const recordModalElement = document.getElementById("record-modal");
+const recordTimeElement = document.getElementById("record-time");
+const recordFormElement = document.getElementById("record-form");
+const recordNameElement = document.getElementById("record-name");
+const recordConfirmButton = document.getElementById("record-confirm");
 const clearModalElement = document.getElementById("clear-modal");
 const clearStartButton = document.getElementById("clear-start");
 const clearCancelButton = document.getElementById("clear-cancel");
+const leaderboardDifficultyElement = document.getElementById("leaderboard-difficulty");
+const leaderboardListElement = document.getElementById("leaderboard-list");
 
 let timerIntervalId = null;
 
@@ -239,6 +254,139 @@ function toggleTheme() {
   saveThemePreference();
 }
 
+function createEmptyLeaderboard() {
+  return {
+    easy: [],
+    medium: [],
+    hard: [],
+  };
+}
+
+function normalizeLeaderboardEntry(entry) {
+  if (Number.isFinite(entry) && entry >= 0) {
+    return {
+      name: "Player",
+      time: Math.floor(entry),
+    };
+  }
+
+  if (!entry || !Number.isFinite(entry.time) || entry.time < 0) {
+    return null;
+  }
+
+  const normalizedName =
+    typeof entry.name === "string" && entry.name.trim().length > 0 ? entry.name.trim() : "Player";
+
+  return {
+    name: normalizedName.slice(0, 16),
+    time: Math.floor(entry.time),
+  };
+}
+
+function normalizeLeaderboardEntries(entries) {
+  if (!Array.isArray(entries)) {
+    return [];
+  }
+
+  return entries
+    .map((entry) => normalizeLeaderboardEntry(entry))
+    .filter(Boolean)
+    .sort((left, right) => left.time - right.time)
+    .slice(0, LEADERBOARD_LIMIT);
+}
+
+function saveLeaderboard() {
+  const payload = {
+    easy: normalizeLeaderboardEntries(state.leaderboard.easy),
+    medium: normalizeLeaderboardEntries(state.leaderboard.medium),
+    hard: normalizeLeaderboardEntries(state.leaderboard.hard),
+  };
+
+  try {
+    window.localStorage.setItem(LEADERBOARD_STORAGE_KEY, JSON.stringify(payload));
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+function loadLeaderboard() {
+  state.leaderboard = createEmptyLeaderboard();
+
+  try {
+    const rawLeaderboard = window.localStorage.getItem(LEADERBOARD_STORAGE_KEY);
+    if (!rawLeaderboard) {
+      return;
+    }
+
+    const parsedLeaderboard = JSON.parse(rawLeaderboard);
+    state.leaderboard.easy = normalizeLeaderboardEntries(parsedLeaderboard?.easy);
+    state.leaderboard.medium = normalizeLeaderboardEntries(parsedLeaderboard?.medium);
+    state.leaderboard.hard = normalizeLeaderboardEntries(parsedLeaderboard?.hard);
+  } catch (error) {
+    console.error(error);
+    state.leaderboard = createEmptyLeaderboard();
+  }
+}
+
+function renderLeaderboard() {
+  const difficulty = DIFFICULTIES.has(leaderboardDifficultyElement.value)
+    ? leaderboardDifficultyElement.value
+    : "medium";
+  const records = state.leaderboard[difficulty] ?? [];
+
+  leaderboardListElement.innerHTML = "";
+
+  if (records.length === 0) {
+    const emptyItem = document.createElement("li");
+    emptyItem.className = "leaderboard-empty";
+    emptyItem.textContent = "기록이 없습니다.";
+    leaderboardListElement.appendChild(emptyItem);
+    return;
+  }
+
+  for (let index = 0; index < records.length; index += 1) {
+    const item = document.createElement("li");
+    item.className = "leaderboard-item";
+    const rank = document.createElement("span");
+    rank.className = "leaderboard-rank";
+    rank.textContent = `${index + 1}.`;
+    const name = document.createElement("span");
+    name.className = "leaderboard-name";
+    name.textContent = records[index].name;
+    const time = document.createElement("span");
+    time.className = "leaderboard-time";
+    time.textContent = formatElapsed(records[index].time);
+    item.append(rank, name, time);
+    leaderboardListElement.appendChild(item);
+  }
+}
+
+function isLeaderboardRecord(difficulty, elapsedMs) {
+  if (!DIFFICULTIES.has(difficulty)) {
+    return false;
+  }
+
+  const records = normalizeLeaderboardEntries(state.leaderboard[difficulty]);
+  if (records.length < LEADERBOARD_LIMIT) {
+    return true;
+  }
+
+  return elapsedMs < records[records.length - 1].time;
+}
+
+function recordLeaderboardTime(difficulty, name, elapsedMs) {
+  if (!DIFFICULTIES.has(difficulty)) {
+    return;
+  }
+
+  state.leaderboard[difficulty] = normalizeLeaderboardEntries([
+    ...state.leaderboard[difficulty],
+    { name, time: elapsedMs },
+  ]);
+  saveLeaderboard();
+  renderLeaderboard();
+}
+
 function getElapsedMs() {
   if (state.timerPaused || state.timerStartedAt === null) {
     return normalizeTimerElapsed(state.timerElapsedMs);
@@ -355,6 +503,26 @@ function closeClearModal() {
   clearModalElement.setAttribute("aria-hidden", "true");
 }
 
+function updateRecordConfirmButton() {
+  recordConfirmButton.disabled = recordNameElement.value.trim().length === 0;
+}
+
+function openRecordModal(elapsedMs) {
+  recordTimeElement.textContent = formatElapsed(elapsedMs);
+  recordNameElement.value = "";
+  updateRecordConfirmButton();
+  recordModalElement.hidden = false;
+  recordModalElement.setAttribute("aria-hidden", "false");
+  window.setTimeout(() => {
+    recordNameElement.focus();
+  }, 0);
+}
+
+function closeRecordModal() {
+  recordModalElement.hidden = true;
+  recordModalElement.setAttribute("aria-hidden", "true");
+}
+
 function saveState() {
   if (!isValidBoard(state.puzzle) || !isValidBoard(state.solution) || !isValidBoard(state.board)) {
     return;
@@ -429,9 +597,11 @@ function restoreState() {
     state.fixedCells = buildFixedCells(state.puzzle);
 
     difficultyElement.value = state.difficulty;
+    leaderboardDifficultyElement.value = state.difficulty;
     updateMemoButton();
     startTimerLoop();
     renderBoard();
+    renderLeaderboard();
     closeClearModal();
 
     if (state.selected) {
@@ -793,6 +963,16 @@ function completeGame() {
   updateMemoButton();
   saveState();
   setStatus("축하합니다! 게임을 클리어 했습니다!", "success");
+
+  if (isLeaderboardRecord(state.difficulty, state.timerElapsedMs)) {
+    state.pendingLeaderboardRecord = {
+      difficulty: state.difficulty,
+      time: state.timerElapsedMs,
+    };
+    openRecordModal(state.timerElapsedMs);
+    return;
+  }
+
   openClearModal();
 }
 
@@ -923,13 +1103,17 @@ async function loadPuzzle() {
   state.selected = [0, 0];
   state.notes = createEmptyNotes();
   state.gameCleared = false;
+  state.pendingLeaderboardRecord = null;
   state.history = [];
   state.hintsUsed = 0;
   state.timerElapsedMs = 0;
   state.timerStartedAt = null;
   state.timerPaused = false;
+  leaderboardDifficultyElement.value = state.difficulty;
   stopTimerLoop();
   renderTimer();
+  renderLeaderboard();
+  closeRecordModal();
   closeClearModal();
   setStatus("퍼즐을 불러오는 중입니다...");
 
@@ -1045,6 +1229,10 @@ function handleKeydown(event) {
     return;
   }
 
+  if (!recordModalElement.hidden) {
+    return;
+  }
+
   if (!clearModalElement.hidden) {
     return;
   }
@@ -1105,7 +1293,41 @@ function handleKeydown(event) {
 
 difficultyElement.addEventListener("change", (event) => {
   state.difficulty = event.target.value;
+  leaderboardDifficultyElement.value = state.difficulty;
+  renderLeaderboard();
   saveState();
+});
+
+leaderboardDifficultyElement.addEventListener("change", () => {
+  renderLeaderboard();
+});
+
+recordNameElement.addEventListener("input", updateRecordConfirmButton);
+recordFormElement.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  if (!state.pendingLeaderboardRecord) {
+    closeRecordModal();
+    openClearModal();
+    return;
+  }
+
+  const playerName = recordNameElement.value.trim();
+  if (!playerName) {
+    updateRecordConfirmButton();
+    recordNameElement.focus();
+    return;
+  }
+
+  recordLeaderboardTime(
+    state.pendingLeaderboardRecord.difficulty,
+    playerName,
+    state.pendingLeaderboardRecord.time,
+  );
+  leaderboardDifficultyElement.value = state.pendingLeaderboardRecord.difficulty;
+  state.pendingLeaderboardRecord = null;
+  closeRecordModal();
+  openClearModal();
 });
 
 newGameButton.addEventListener("click", loadPuzzle);
@@ -1135,11 +1357,14 @@ document.addEventListener("visibilitychange", () => {
 });
 
 closeClearModal();
+closeRecordModal();
 restoreThemePreference();
+loadLeaderboard();
 renderTimer();
 updateMemoButton();
 updateActionButtons();
 updateUndoButton();
+renderLeaderboard();
 if (!restoreState()) {
   loadPuzzle();
 }

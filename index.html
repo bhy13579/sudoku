@@ -10,7 +10,7 @@
       href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=22" />
+    <link rel="stylesheet" href="styles.css?v=23" />
   </head>
   <body>
     <main class="app-shell">
@@ -117,6 +117,26 @@
       </section>
     </main>
 
+    <div id="record-modal" class="modal-overlay" hidden aria-hidden="true">
+      <div class="modal-card record-modal-card" role="dialog" aria-modal="true" aria-labelledby="record-title">
+        <h2 id="record-title">New Record!</h2>
+        <p id="record-time" class="record-time">00:00</p>
+        <p class="record-copy">이름을 입력하면 기록과 함께 저장됩니다.</p>
+        <form id="record-form" class="record-form">
+          <input
+            id="record-name"
+            class="record-input"
+            type="text"
+            name="player_name"
+            maxlength="16"
+            placeholder="이름을 입력하세요"
+            autocomplete="nickname"
+          />
+          <button id="record-confirm" class="primary modal-button" type="submit" disabled>확인</button>
+        </form>
+      </div>
+    </div>
+
     <div id="clear-modal" class="modal-overlay" hidden aria-hidden="true">
       <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="clear-title">
         <h2 id="clear-title">축하합니다! 게임을 클리어 했습니다! 새 게임을 시작할까요?</h2>
@@ -127,6 +147,6 @@
       </div>
     </div>
 
-    <script src="app.js?v=22" defer></script>
+    <script src="app.js?v=23" defer></script>
   </body>
 </html>
