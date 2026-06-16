@@ -1,6 +1,7 @@
 const GRID_SIZE = 9;
 const MAX_HINTS = 3;
 const STORAGE_KEY = "sudoku-studio-state-v4";
+const THEME_STORAGE_KEY = "sudoku-studio-theme-v1";
 const DIFFICULTIES = new Set(["easy", "medium", "hard"]);
 
 const state = {
@@ -18,8 +19,10 @@ const state = {
   timerElapsedMs: 0,
   timerStartedAt: null,
   timerPaused: false,
+  darkMode: false,
 };
 
+const bodyElement = document.body;
 const boardElement = document.getElementById("board");
 const difficultyElement = document.getElementById("difficulty");
 const statusElement = document.getElementById("status");
@@ -32,6 +35,8 @@ const hintCountElement = document.getElementById("hint-count");
 const eraseButton = document.getElementById("erase");
 const timerElement = document.getElementById("timer");
 const timerToggleButton = document.getElementById("timer-toggle");
+const themeToggleButton = document.getElementById("theme-toggle");
+const themeIconElement = document.getElementById("theme-icon");
 const clearModalElement = document.getElementById("clear-modal");
 const clearStartButton = document.getElementById("clear-start");
 const clearCancelButton = document.getElementById("clear-cancel");
@@ -192,6 +197,46 @@ function normalizeTimerStartedAt(value) {
   }
 
   return Math.floor(value);
+}
+
+function saveThemePreference() {
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ darkMode: state.darkMode }));
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+function applyTheme() {
+  bodyElement.classList.toggle("dark-mode", state.darkMode);
+  themeToggleButton.setAttribute("aria-pressed", String(state.darkMode));
+  themeToggleButton.setAttribute("aria-label", state.darkMode ? "라이트모드 켜기" : "다크모드 켜기");
+  themeToggleButton.title = state.darkMode ? "라이트모드 켜기" : "다크모드 켜기";
+  themeIconElement.src = state.darkMode ? "sun.svg" : "moon.svg";
+}
+
+function restoreThemePreference() {
+  try {
+    const rawTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (!rawTheme) {
+      applyTheme();
+      return;
+    }
+
+    const parsedTheme = JSON.parse(rawTheme);
+    state.darkMode = Boolean(parsedTheme?.darkMode);
+  } catch (error) {
+    console.error(error);
+    state.darkMode = false;
+  }
+
+  applyTheme();
+}
+
+function toggleTheme() {
+  state.darkMode = !state.darkMode;
+  applyTheme();
+  saveThemePreference();
 }
 
 function getElapsedMs() {
@@ -1069,6 +1114,7 @@ undoButton.addEventListener("click", undoLastAction);
 eraseButton.addEventListener("click", eraseValue);
 memoButton.addEventListener("click", toggleMemoMode);
 timerToggleButton.addEventListener("click", toggleTimer);
+themeToggleButton.addEventListener("click", toggleTheme);
 clearStartButton.addEventListener("click", () => {
   closeClearModal();
   loadPuzzle();
@@ -1089,6 +1135,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 closeClearModal();
+restoreThemePreference();
 renderTimer();
 updateMemoButton();
 updateActionButtons();

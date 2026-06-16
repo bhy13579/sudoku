@@ -1,8 +1,20 @@
 :root {
   --bg-top: #f4efe6;
   --bg-bottom: #dfe8f2;
+  --page-bg: linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
   --card: rgba(255, 252, 247, 0.84);
   --card-strong: rgba(255, 252, 247, 0.96);
+  --card-edge: rgba(255, 255, 255, 0.55);
+  --status-bg: rgba(255, 255, 255, 0.55);
+  --panel-bg: rgba(255, 255, 255, 0.62);
+  --modal-card-bg: rgba(255, 252, 247, 0.98);
+  --modal-card-edge: rgba(255, 255, 255, 0.8);
+  --toolbar-shadow: 0 10px 22px rgba(22, 35, 43, 0.08);
+  --board-frame-bg: rgba(29, 42, 51, 0.85);
+  --board-bg: #fffdf8;
+  --cell-border: rgba(29, 42, 51, 0.1);
+  --box-line: rgba(29, 42, 51, 0.82);
+  --note-color: rgba(29, 42, 51, 0.76);
   --ink: #1d2a33;
   --muted: #61707a;
   --line: rgba(29, 42, 51, 0.12);
@@ -16,6 +28,7 @@
   --conflict: #f28482;
   --success: #2a9d8f;
   --shadow: 0 24px 60px rgba(25, 38, 46, 0.12);
+  --orb-opacity: 0.65;
 }
 
 * {
@@ -30,7 +43,7 @@ body {
   background:
     radial-gradient(circle at top left, rgba(255, 183, 3, 0.18), transparent 28%),
     radial-gradient(circle at right center, rgba(15, 118, 110, 0.16), transparent 24%),
-    linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
+    var(--page-bg);
 }
 
 body::before,
@@ -41,7 +54,37 @@ body::after {
   z-index: -1;
   border-radius: 999px;
   filter: blur(14px);
-  opacity: 0.65;
+  opacity: var(--orb-opacity);
+}
+
+body.dark-mode {
+  --bg-top: #050505;
+  --bg-bottom: #050505;
+  --page-bg: linear-gradient(180deg, #050505, #050505);
+  --card: rgba(18, 18, 20, 0.88);
+  --card-strong: rgba(24, 24, 28, 0.96);
+  --card-edge: rgba(255, 255, 255, 0.1);
+  --status-bg: rgba(255, 255, 255, 0.06);
+  --panel-bg: rgba(255, 255, 255, 0.05);
+  --modal-card-bg: rgba(18, 18, 20, 0.98);
+  --modal-card-edge: rgba(255, 255, 255, 0.08);
+  --toolbar-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+  --board-frame-bg: rgba(245, 244, 240, 0.18);
+  --board-bg: #141416;
+  --cell-border: rgba(255, 255, 255, 0.08);
+  --box-line: rgba(255, 255, 255, 0.24);
+  --note-color: rgba(240, 242, 245, 0.7);
+  --ink: #f4f2ec;
+  --muted: #a8b0bb;
+  --line: rgba(255, 255, 255, 0.12);
+  --fixed: #f2f0e7;
+  --user: #7ad6cb;
+  --selected: #6b531b;
+  --selected-ring: #ffbf47;
+  --conflict: #e57676;
+  --success: #62c4b7;
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+  --orb-opacity: 0;
 }
 
 body::before {
@@ -72,7 +115,7 @@ body::after {
 .control-panel {
   background: var(--card);
   backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--card-edge);
   box-shadow: var(--shadow);
 }
 
@@ -125,17 +168,35 @@ h1 {
   padding-bottom: 2px;
 }
 
+.theme-toggle {
+  width: 52px;
+  min-width: 52px;
+  height: 52px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: var(--card-strong);
+  box-shadow: var(--toolbar-shadow);
+}
+
+.theme-icon {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
 .toolbar-group {
   display: flex;
   align-items: center;
   gap: 14px;
   font-weight: 700;
   min-width: 0;
+  min-height: 52px;
   padding: 10px 14px;
   border-radius: 18px;
   border: 1px solid var(--line);
   background: var(--card-strong);
-  box-shadow: 0 10px 22px rgba(22, 35, 43, 0.08);
+  box-shadow: var(--toolbar-shadow);
 }
 
 .toolbar-group span {
@@ -201,7 +262,7 @@ button.ghost {
   margin-top: 0;
   padding: 14px 16px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.55);
+  background: var(--status-bg);
   color: var(--muted);
 }
 
@@ -234,8 +295,8 @@ button.ghost {
   width: min(100%, 480px);
   padding: 28px 24px;
   border-radius: 28px;
-  background: rgba(255, 252, 247, 0.98);
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: var(--modal-card-bg);
+  border: 1px solid var(--modal-card-edge);
   box-shadow: 0 28px 64px rgba(25, 38, 46, 0.18);
   display: grid;
   gap: 22px;
@@ -332,7 +393,7 @@ button.ghost {
   margin: 0 auto;
   padding: 4px;
   border-radius: 0;
-  background: rgba(29, 42, 51, 0.85);
+  background: var(--board-frame-bg);
 }
 
 .control-panel {
@@ -346,7 +407,7 @@ button.ghost {
 .panel-block {
   padding: 18px;
   border-radius: 22px;
-  background: rgba(255, 255, 255, 0.62);
+  background: var(--panel-bg);
 }
 
 .panel-block h2 {
@@ -379,7 +440,7 @@ button.ghost {
   padding: 8px 28px 8px 12px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.8);
+  background: var(--card-strong);
   color: var(--accent-strong);
   font-size: 0.85rem;
   font-weight: 700;
@@ -427,13 +488,13 @@ button.ghost {
   margin: 0;
   overflow: hidden;
   border-radius: 0;
-  background: #fffdf8;
+  background: var(--board-bg);
 }
 
 .cell {
   aspect-ratio: 1 / 1;
-  border: 1px solid rgba(29, 42, 51, 0.1);
-  background: #fffdf8;
+  border: 1px solid var(--cell-border);
+  background: var(--board-bg);
   font-size: clamp(1.1rem, 2vw, 1.8rem);
   font-weight: 700;
   display: grid;
@@ -459,7 +520,7 @@ button.ghost {
 
 .cell.fixed {
   color: var(--fixed);
-  background: #fffdf8;
+  background: var(--board-bg);
 }
 
 .cell.user {
@@ -490,11 +551,11 @@ button.ghost {
 }
 
 .cell.box-right {
-  border-right: 3px solid rgba(29, 42, 51, 0.82);
+  border-right: 3px solid var(--box-line);
 }
 
 .cell.box-bottom {
-  border-bottom: 3px solid rgba(29, 42, 51, 0.82);
+  border-bottom: 3px solid var(--box-line);
 }
 
 .cell-notes {
@@ -507,7 +568,7 @@ button.ghost {
   justify-items: center;
   font-size: 0.52em;
   line-height: 1;
-  color: rgba(29, 42, 51, 0.76);
+  color: var(--note-color);
 }
 
 .cell-note {
