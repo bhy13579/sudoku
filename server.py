@@ -1,24 +1,13 @@
 import json
-import random
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from sudoku import create_puzzle
+from sudoku import create_puzzle_for_difficulty
 
 
 HOST = "127.0.0.1"
 PORT = 8000
-GENERATION_ATTEMPTS = {
-    "easy": 500,
-    "medium": 700,
-    "hard": 1200,
-}
-DIFFICULTY_LEVELS = {
-    "easy": 4,
-    "medium": 3,
-    "hard": (2, 3),
-}
 
 
 class SudokuHandler(SimpleHTTPRequestHandler):
@@ -31,19 +20,8 @@ class SudokuHandler(SimpleHTTPRequestHandler):
             params = parse_qs(parsed.query)
             difficulty = params.get("difficulty", ["medium"])[0].lower()
 
-            difficulty_config = DIFFICULTY_LEVELS.get(difficulty, DIFFICULTY_LEVELS["medium"])
-            if isinstance(difficulty_config, tuple):
-                low, high = difficulty_config
-                max_clues_per_box = [random.randint(low, high) for _ in range(9)]
-            else:
-                max_clues_per_box = difficulty_config
-
-            max_attempts = GENERATION_ATTEMPTS.get(difficulty, GENERATION_ATTEMPTS["medium"])
             try:
-                puzzle, solution = create_puzzle(
-                    max_clues_per_box=max_clues_per_box,
-                    max_attempts=max_attempts,
-                )
+                payload = create_puzzle_for_difficulty(difficulty)
             except RuntimeError as error:
                 body = json.dumps({"error": str(error)}).encode("utf-8")
                 self.send_response(503)
@@ -53,17 +31,6 @@ class SudokuHandler(SimpleHTTPRequestHandler):
                 self.wfile.write(body)
                 return
 
-            if isinstance(max_clues_per_box, list):
-                box_targets = max_clues_per_box
-            else:
-                box_targets = [max_clues_per_box for _ in range(9)]
-
-            payload = {
-                "difficulty": difficulty,
-                "boxTargets": box_targets,
-                "puzzle": puzzle,
-                "solution": solution,
-            }
             body = json.dumps(payload).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
