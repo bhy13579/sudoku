@@ -1,0 +1,81 @@
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(29, 42, 51, 0.34);
+  backdrop-filter: blur(10px);
+}
+
+.modal-overlay[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: min(100%, 480px);
+  padding: 28px 24px;
+  border-radius: 28px;
+  background: var(--modal-card-bg);
+  border: 1px solid var(--modal-card-edge);
+  box-shadow: 0 28px 64px rgba(25, 38, 46, 0.18);
+  display: grid;
+  gap: 22px;
+  text-align: center;
+}
+
+.modal-card h2 {
+  margin: 0;
+  font-size: clamp(1.15rem, 2.8vw, 1.65rem);
+  line-height: 1.5;
+}
+
+.record-modal-card {
+  width: min(100%, 420px);
+  gap: 16px;
+}
+
+.record-time {
+  margin: 0;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.record-copy {
+  margin: 0;
+  color: var(--muted);
+}
+
+.record-form {
+  display: grid;
+  gap: 12px;
+}
+
+.record-input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card-strong);
+  color: var(--ink);
+  font: inherit;
+}
+
+.record-input:focus {
+  outline: 2px solid var(--selected-ring);
+  outline-offset: 2px;
+}
+
+.modal-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.modal-button {
+  width: 100%;
+}

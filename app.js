@@ -227,7 +227,7 @@ function applyTheme() {
   themeToggleButton.setAttribute("aria-pressed", String(state.darkMode));
   themeToggleButton.setAttribute("aria-label", state.darkMode ? "라이트모드 켜기" : "다크모드 켜기");
   themeToggleButton.title = state.darkMode ? "라이트모드 켜기" : "다크모드 켜기";
-  themeIconElement.src = state.darkMode ? "sun.svg" : "moon.svg";
+  themeIconElement.src = state.darkMode ? "image/sun.svg" : "image/moon.svg";
 }
 
 function restoreThemePreference() {

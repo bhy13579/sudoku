@@ -1,0 +1,97 @@
+.control-panel {
+  border-radius: 30px;
+  padding: 22px;
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.panel-block {
+  padding: 18px;
+  border-radius: 22px;
+  background: var(--panel-bg);
+}
+
+.panel-block h2 {
+  margin-bottom: 12px;
+  font-size: 1rem;
+}
+
+.tips p {
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.leaderboard {
+  display: grid;
+  gap: 14px;
+}
+
+.leaderboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.leaderboard-header h2 {
+  margin-bottom: 0;
+}
+
+.leaderboard-filter {
+  min-width: 0;
+}
+
+.leaderboard-select {
+  min-width: 110px;
+  padding: 8px 28px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card-strong);
+  color: var(--accent-strong);
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.leaderboard-list {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.leaderboard-list li {
+  line-height: 1.35;
+}
+
+.leaderboard-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.leaderboard-rank {
+  flex: 0 0 26px;
+  color: var(--muted);
+}
+
+.leaderboard-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leaderboard-time {
+  flex: 0 0 auto;
+}
+
+.leaderboard-empty {
+  color: var(--muted);
+}
