@@ -5,13 +5,12 @@
   }
 
   .game-layout {
-    order: 1;
     grid-template-columns: 1fr;
     gap: 16px;
   }
 
   .hero-card {
-    order: 2;
+    order: -1;
   }
 
   .hero-card,
