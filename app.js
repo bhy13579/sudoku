@@ -1,4 +1,5 @@
 const GRID_SIZE = 9;
+const BOX_SIZE = 3;
 const MAX_HINTS = 3;
 const STORAGE_KEY = "sudoku-studio-state-v4";
 const THEME_STORAGE_KEY = "sudoku-studio-theme-v1";
@@ -599,6 +600,7 @@ function restoreState() {
     difficultyElement.value = state.difficulty;
     leaderboardDifficultyElement.value = state.difficulty;
     updateMemoButton();
+    syncNotesWithSolvedCells();
     startTimerLoop();
     renderBoard();
     renderLeaderboard();
@@ -834,6 +836,7 @@ function renderNotes(row, col) {
 }
 
 function renderBoard() {
+  syncNotesWithSolvedCells();
   boardElement.innerHTML = "";
   const conflicts = getConflicts(state.board);
   const locked = isClearedLocked();
@@ -952,6 +955,41 @@ function clearCellNotes(row, col) {
   state.notes[row][col].clear();
 }
 
+function clearPeerNotesForValue(row, col, value) {
+  for (let noteRow = 0; noteRow < GRID_SIZE; noteRow += 1) {
+    state.notes[noteRow][col].delete(value);
+  }
+
+  for (let noteCol = 0; noteCol < GRID_SIZE; noteCol += 1) {
+    state.notes[row][noteCol].delete(value);
+  }
+
+  const startRow = Math.floor(row / BOX_SIZE) * BOX_SIZE;
+  const startCol = Math.floor(col / BOX_SIZE) * BOX_SIZE;
+
+  for (let noteRow = startRow; noteRow < startRow + BOX_SIZE; noteRow += 1) {
+    for (let noteCol = startCol; noteCol < startCol + BOX_SIZE; noteCol += 1) {
+      state.notes[noteRow][noteCol].delete(value);
+    }
+  }
+}
+
+function syncNotesWithSolvedCells() {
+  for (let row = 0; row < GRID_SIZE; row += 1) {
+    for (let col = 0; col < GRID_SIZE; col += 1) {
+      if (state.board[row][col] === 0) {
+        continue;
+      }
+
+      clearCellNotes(row, col);
+
+      if (state.board[row][col] === state.solution[row][col]) {
+        clearPeerNotesForValue(row, col, state.board[row][col]);
+      }
+    }
+  }
+}
+
 function completeGame() {
   if (state.gameCleared) {
     return;
@@ -1045,7 +1083,7 @@ function applyValue(value) {
   resumeTimerForBoardChange();
   pushHistory();
   state.board[row][col] = value;
-  clearCellNotes(row, col);
+  syncNotesWithSolvedCells();
   renderBoard();
 
   const cell = getCellElement(row, col);
@@ -1203,7 +1241,7 @@ function fillHint() {
   const [row, col] = candidates[Math.floor(Math.random() * candidates.length)];
   state.hintsUsed += 1;
   state.board[row][col] = state.solution[row][col];
-  clearCellNotes(row, col);
+  syncNotesWithSolvedCells();
   state.selected = [row, col];
   renderBoard();
 
