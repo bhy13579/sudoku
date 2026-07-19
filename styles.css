@@ -4,7 +4,7 @@
 @import url("./styles/board.css?v=2");
 @import url("./styles/sidebar.css?v=1");
 @import url("./styles/modal.css?v=1");
-@import url("./styles/responsive.css?v=2");
+@import url("./styles/responsive.css?v=5");
 
 .board .cell {
   padding: 0;
@@ -12,4 +12,12 @@
 
 .board .cell.has-notes {
   padding: 6px;
+  place-items: stretch;
+}
+
+.board .cell-notes {
+  align-self: stretch;
+  justify-self: stretch;
+  min-width: 0;
+  min-height: 0;
 }

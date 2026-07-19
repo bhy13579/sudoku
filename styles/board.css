@@ -102,6 +102,7 @@
 
 .cell.has-notes {
   padding: 6px;
+  place-items: stretch;
 }
 
 .cell:hover {
@@ -161,8 +162,12 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(3, minmax(0, 1fr));
+  align-self: stretch;
+  justify-self: stretch;
   align-items: center;
   justify-items: center;
+  min-width: 0;
+  min-height: 0;
   font-size: 0.52em;
   line-height: 1;
   color: var(--note-color);

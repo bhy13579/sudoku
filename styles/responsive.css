@@ -1,3 +1,17 @@
+@media (min-width: 768px) {
+  .board .cell {
+    font-size: clamp(1.35rem, 2vw, 2rem);
+  }
+
+  .board .cell-notes {
+    font-size: 0.6em;
+  }
+
+  .number-status-item {
+    font-size: clamp(1.35rem, 2vw, 2rem);
+  }
+}
+
 @media (max-width: 940px) {
   .app-shell {
     margin: 20px auto;
@@ -162,5 +176,15 @@
   .status {
     margin-top: 10px;
     padding: 11px 12px;
+  }
+
+  .board .cell.has-notes {
+    padding: 2px;
+  }
+
+  .board .cell-notes {
+    font-size: 0.42em;
+    column-gap: 1px;
+    row-gap: 1px;
   }
 }
