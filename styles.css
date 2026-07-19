@@ -1,7 +1,15 @@
-@import url("./styles/base.css");
-@import url("./styles/shared.css");
-@import url("./styles/hero.css");
-@import url("./styles/board.css");
-@import url("./styles/sidebar.css");
-@import url("./styles/modal.css");
-@import url("./styles/responsive.css");
+@import url("./styles/base.css?v=1");
+@import url("./styles/shared.css?v=1");
+@import url("./styles/hero.css?v=1");
+@import url("./styles/board.css?v=2");
+@import url("./styles/sidebar.css?v=1");
+@import url("./styles/modal.css?v=1");
+@import url("./styles/responsive.css?v=2");
+
+.board .cell {
+  padding: 0;
+}
+
+.board .cell.has-notes {
+  padding: 6px;
+}

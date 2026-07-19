@@ -89,6 +89,7 @@
 
 .cell {
   aspect-ratio: 1 / 1;
+  padding: 0;
   border: 1px solid var(--cell-border);
   background: var(--board-bg);
   font-size: clamp(1.1rem, 2vw, 1.8rem);
@@ -176,7 +177,7 @@
 
 .board-tools {
   display: grid;
-  gap: 14px;
+  gap: 0.1px;
   max-width: 720px;
   width: 100%;
   margin: 0 auto;

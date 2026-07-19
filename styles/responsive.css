@@ -95,3 +95,72 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+@media (max-width: 426px) {
+  .hero-card {
+    padding: 14px;
+  }
+
+  .hero-header {
+    gap: 14px;
+  }
+
+  h1 {
+    font-size: clamp(1.55rem, 7vw, 2rem);
+  }
+
+  .toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 52px;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .toolbar > * {
+    min-width: 0;
+  }
+
+  .toolbar-group {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    min-height: 52px;
+    padding: 8px 12px;
+    gap: 10px;
+  }
+
+  .toolbar-group span {
+    font-size: 0.8rem;
+  }
+
+  .toolbar-group select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .toolbar-actions {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+  }
+
+  .toolbar-actions button {
+    width: 100%;
+    min-height: 52px;
+    flex: 1 1 auto;
+  }
+
+  .theme-toggle {
+    grid-column: 3;
+    grid-row: 1;
+    width: 52px;
+    min-width: 52px;
+    height: 52px;
+    justify-self: end;
+  }
+
+  .status {
+    margin-top: 10px;
+    padding: 11px 12px;
+  }
+}
