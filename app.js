@@ -54,10 +54,12 @@ const recordConfirmButton = document.getElementById("record-confirm");
 const clearModalElement = document.getElementById("clear-modal");
 const clearStartButton = document.getElementById("clear-start");
 const clearCancelButton = document.getElementById("clear-cancel");
+const clearModalButtons = [clearStartButton, clearCancelButton];
 const leaderboardDifficultyElement = document.getElementById("leaderboard-difficulty");
 const leaderboardListElement = document.getElementById("leaderboard-list");
 
 let timerIntervalId = null;
+let clearModalSelection = 0;
 
 function createEmptyNotes() {
   return Array.from({ length: GRID_SIZE }, () =>
@@ -496,12 +498,23 @@ function resumeTimerForBoardChange() {
 function openClearModal() {
   clearModalElement.hidden = false;
   clearModalElement.setAttribute("aria-hidden", "false");
-  clearStartButton.focus();
+  setClearModalSelection(0);
 }
 
 function closeClearModal() {
   clearModalElement.hidden = true;
   clearModalElement.setAttribute("aria-hidden", "true");
+  clearModalButtons.forEach((button) => button.classList.remove("is-keyboard-selected"));
+}
+
+function setClearModalSelection(index) {
+  clearModalSelection = (index + clearModalButtons.length) % clearModalButtons.length;
+
+  clearModalButtons.forEach((button, buttonIndex) => {
+    button.classList.toggle("is-keyboard-selected", buttonIndex === clearModalSelection);
+  });
+
+  clearModalButtons[clearModalSelection].focus();
 }
 
 function updateRecordConfirmButton() {
@@ -1272,6 +1285,17 @@ function handleKeydown(event) {
   }
 
   if (!clearModalElement.hidden) {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      setClearModalSelection(clearModalSelection + (event.key === "ArrowLeft" ? -1 : 1));
+      return;
+    }
+
+    if (event.key === "Enter") {
+      event.preventDefault();
+      clearModalButtons[clearModalSelection].click();
+    }
+
     return;
   }
 

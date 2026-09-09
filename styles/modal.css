@@ -79,3 +79,8 @@
 .modal-button {
   width: 100%;
 }
+
+.modal-button.is-keyboard-selected {
+  outline: 3px solid var(--selected-ring);
+  outline-offset: 3px;
+}
