@@ -8,6 +8,28 @@ MAX_GENERATION_ATTEMPTS = 500
 ALL_DIGITS_MASK = sum(1 << value for value in range(1, GRID_SIZE + 1))
 DEFAULT_DIFFICULTY = "medium"
 MIN_UNIQUE_CLUES = 17
+HARD_SEED_PUZZLE = (
+    "000000010"
+    "400000000"
+    "020000000"
+    "000050407"
+    "008000300"
+    "001090000"
+    "300400200"
+    "050100000"
+    "000806000"
+)
+HARD_SEED_SOLUTION = (
+    "693784512"
+    "487512936"
+    "125963874"
+    "932651487"
+    "568247391"
+    "741398625"
+    "319475268"
+    "856129743"
+    "274836159"
+)
 DIFFICULTY_PROFILES = {
     "easy": {
         "total_empty_range": (36, 45),
@@ -402,8 +424,64 @@ def create_puzzle(
     )
 
 
+def create_hard_puzzle(total_empty_target, rng=None):
+    empty_low, empty_high = get_total_empty_range("hard")
+    if not empty_low <= total_empty_target <= empty_high:
+        raise ValueError("Hard puzzle empty count is outside the configured range.")
+
+    random_source = rng or random
+
+    def shuffled_groups():
+        groups = list(range(BOX_SIZE))
+        random_source.shuffle(groups)
+        result = []
+        for group in groups:
+            offsets = list(range(BOX_SIZE))
+            random_source.shuffle(offsets)
+            result.extend(group * BOX_SIZE + offset for offset in offsets)
+        return result
+
+    rows = shuffled_groups()
+    cols = shuffled_groups()
+    digits = list(range(1, GRID_SIZE + 1))
+    random_source.shuffle(digits)
+    digit_map = [0] + digits
+    transpose = random_source.choice((False, True))
+
+    puzzle = []
+    solution = []
+    for row in rows:
+        puzzle_row = []
+        solution_row = []
+        for col in cols:
+            source_row, source_col = (col, row) if transpose else (row, col)
+            index = source_row * GRID_SIZE + source_col
+            puzzle_row.append(digit_map[int(HARD_SEED_PUZZLE[index])])
+            solution_row.append(digit_map[int(HARD_SEED_SOLUTION[index])])
+        puzzle.append(puzzle_row)
+        solution.append(solution_row)
+
+    empty_cells = [(row, col) for row in range(GRID_SIZE) for col in range(GRID_SIZE) if puzzle[row][col] == 0]
+    random_source.shuffle(empty_cells)
+    for row, col in empty_cells[:len(empty_cells) - total_empty_target]:
+        puzzle[row][col] = solution[row][col]
+
+    return puzzle, solution
+
+
 def create_puzzle_for_difficulty(difficulty):
     normalized_difficulty = difficulty if difficulty in DIFFICULTY_PROFILES else DEFAULT_DIFFICULTY
+    if normalized_difficulty == "hard":
+        total_empty_target = generate_total_empty_target(normalized_difficulty)
+        puzzle, solution = create_hard_puzzle(total_empty_target)
+        return {
+            "difficulty": normalized_difficulty,
+            "totalEmptyTarget": total_empty_target,
+            "totalClueTarget": GRID_SIZE * GRID_SIZE - total_empty_target,
+            "puzzle": puzzle,
+            "solution": solution,
+        }
+
     last_error = None
 
     for _ in range(get_target_attempts(normalized_difficulty)):
