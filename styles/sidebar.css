@@ -95,3 +95,24 @@
 .leaderboard-empty {
   color: var(--muted);
 }
+
+.leaderboard-reset {
+  justify-self: end;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card-strong);
+  color: var(--muted);
+  font-size: 0.8rem;
+  box-shadow: none;
+}
+
+.leaderboard-reset:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.leaderboard-reset:disabled:hover {
+  transform: none;
+  box-shadow: none;
+}

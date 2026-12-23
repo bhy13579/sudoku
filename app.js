@@ -57,6 +57,7 @@ const clearCancelButton = document.getElementById("clear-cancel");
 const clearModalButtons = [clearStartButton, clearCancelButton];
 const leaderboardDifficultyElement = document.getElementById("leaderboard-difficulty");
 const leaderboardListElement = document.getElementById("leaderboard-list");
+const leaderboardResetButton = document.getElementById("leaderboard-reset");
 
 let timerIntervalId = null;
 let clearModalSelection = 0;
@@ -337,6 +338,7 @@ function renderLeaderboard() {
     : "medium";
   const records = state.leaderboard[difficulty] ?? [];
 
+  leaderboardResetButton.disabled = records.length === 0;
   leaderboardListElement.innerHTML = "";
 
   if (records.length === 0) {
@@ -1367,6 +1369,21 @@ difficultyElement.addEventListener("change", (event) => {
 });
 
 leaderboardDifficultyElement.addEventListener("change", () => {
+  renderLeaderboard();
+});
+
+leaderboardResetButton.addEventListener("click", () => {
+  const difficulty = leaderboardDifficultyElement.value;
+  if (!DIFFICULTIES.has(difficulty) || state.leaderboard[difficulty].length === 0) {
+    return;
+  }
+
+  if (!window.confirm(`${difficulty.toUpperCase()} 난이도의 기록을 모두 초기화할까요?`)) {
+    return;
+  }
+
+  state.leaderboard[difficulty] = [];
+  saveLeaderboard();
   renderLeaderboard();
 });
 
